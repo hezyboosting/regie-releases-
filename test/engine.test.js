@@ -1166,3 +1166,39 @@ test('actions de modération : réglages du chat, vider, message à l\'écran', 
   assert.equal(r.engine.spot, null);
   r.engine.stop();
 });
+
+test('records du live : top gift, top combo en pièces, top donateur, likes, et records de tous les temps', () => {
+  const r = rig();
+  const tk = { id: 't', platform: 'tiktok', label: 'tt' };
+  r.engine.addOverlay('records');
+  const rose = { id: '5655', name: 'Rose', cost: 1, image: 'rose.png' };
+  const lion = { id: '6369', name: 'Lion', cost: 29999, image: 'lion.png' };
+  // Une série de roses en cours (combo TikTok), puis sa fin, puis un lion.
+  r.engine.ingest(tk, { type: 'giftstreak', user: { id: 'k1', name: 'kenza', display: 'Kenza' }, gift: rose, amount: 40 });
+  assert.deepEqual([r.viewers.session.topStreak.count, r.viewers.session.topStreak.value], [40, 40]);
+  r.engine.ingest(tk, { type: 'gift', user: { id: 'k1', name: 'kenza', display: 'Kenza' }, gift: { ...rose, count: 188 }, amount: 188, value: 188 });
+  r.engine.ingest(tk, { type: 'gift', user: { id: 'l1', name: 'lena', display: 'Lena' }, gift: { ...lion, count: 1 }, amount: 1, value: 29999 });
+  r.engine.ingest(tk, { type: 'like', amount: 900, user: { id: 's1', name: 'sam', display: 'Sam' } });
+  r.engine.ingest(tk, { type: 'like', amount: 50, user: { id: 'k1', name: 'kenza', display: 'Kenza' } });
+  r.engine.ingest(tk, { type: 'share', user: { id: 's1', name: 'sam', display: 'Sam' } });
+  let rec = r.viewers.records('session');
+  assert.deepEqual([rec.gift.user, rec.gift.name, rec.gift.value], ['Lena', 'Lion', 29999]);
+  assert.deepEqual([rec.combo.user, rec.combo.count, rec.combo.value], ['Kenza', 188, 188]);
+  assert.deepEqual([rec.gifter.user, rec.gifter.value], ['Lena', 29999]);
+  assert.deepEqual([rec.liker.user, rec.liker.value], ['Sam', 900]);
+  assert.deepEqual([rec.sharer.user, rec.sharer.value], ['Sam', 1]);
+  assert.equal(rec.chatter, null);
+  // Les records de tous les temps restent après la fin du live ; les essais n'y entrent pas.
+  r.viewers.session = { ...r.viewers.session, viewers: {}, topGift: null, topStreak: null };
+  r.engine.simulate('gift', 'tiktok');
+  const all = r.viewers.records('all');
+  assert.deepEqual([all.gift.user, all.gift.value, all.combo.count], ['Lena', 29999, 188]);
+  assert.equal(all.liker.user, 'Sam');
+  assert.equal(r.viewers.records('session').liker, null);
+  // L'overlay reçoit les deux jeux de records.
+  const o = r.file.data.overlays.find((x) => x.type === 'records');
+  const d = r.engine.overlayData(o);
+  assert.equal(d.records.all.gift.value, 29999);
+  assert.ok('live' in d.records);
+  r.engine.stop();
+});

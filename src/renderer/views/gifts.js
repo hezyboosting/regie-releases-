@@ -10,7 +10,7 @@ function Hl({ label, name, sub, value, image, fallback }) {
   </div>`;
 }
 
-const LINKS = [['giftfeed', 'Fil des cadeaux'], ['gifttracker', 'Suivi des cadeaux'], ['topgift', 'Meilleur cadeau'], ['topstreak', 'Meilleure série']];
+const LINKS = [['records', 'Records du live'], ['giftfeed', 'Fil des cadeaux'], ['gifttracker', 'Suivi des cadeaux'], ['topgift', 'Meilleur cadeau'], ['topstreak', 'Meilleure série']];
 
 function Tracker({ s }) {
   const g = s.session || {};
@@ -29,7 +29,7 @@ function Tracker({ s }) {
     </div>
     <div class="highlights">
       <${Hl} label="Meilleur cadeau" name=${tg ? tg.user : 'Personne'} sub=${tg ? tg.name : 'En attente du premier cadeau'} value=${tg ? fmt(tg.value) : ''} image=${tg?.image} fallback="1" />
-      <${Hl} label="Meilleure série" name=${ts ? ts.user : 'Personne'} sub=${ts ? ts.name : 'En attente d\'une série'} value=${ts ? `×${fmt(ts.count)}` : ''} image=${ts?.image} fallback="×" />
+      <${Hl} label="Meilleure série" name=${ts ? ts.user : 'Personne'} sub=${ts ? (ts.value ? `${ts.name} · ${fmt(ts.value)} pièces` : ts.name) : 'En attente d\'une série'} value=${ts ? `×${fmt(ts.count)}` : ''} image=${ts?.image} fallback="×" />
     </div>
     <div class="two">
       <${Bay} title="Cadeaux reçus">

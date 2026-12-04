@@ -439,7 +439,7 @@ function createApi(ctx) {
     },
     // Fait vivre un overlay à la demande, depuis sa carte.
     testOverlay(type) {
-      const sim = { alerts: ['follow', 'twitch'], chat: ['chat', 'twitch'], giftfeed: ['gift', 'tiktok'], gifttracker: ['gift', 'tiktok'], topgift: ['gift', 'tiktok'], topstreak: ['gift', 'tiktok'], leaderboard: ['gift', 'tiktok'], rankcard: ['follow', 'twitch'], ticker: ['follow', 'twitch'], webcam: ['gift', 'tiktok'], custom: ['follow', 'twitch'] }[type];
+      const sim = { alerts: ['follow', 'twitch'], chat: ['chat', 'twitch'], giftfeed: ['gift', 'tiktok'], gifttracker: ['gift', 'tiktok'], topgift: ['gift', 'tiktok'], topstreak: ['gift', 'tiktok'], records: ['gift', 'tiktok'], leaderboard: ['gift', 'tiktok'], rankcard: ['follow', 'twitch'], ticker: ['follow', 'twitch'], webcam: ['gift', 'tiktok'], custom: ['follow', 'twitch'] }[type];
       if (sim) engine.simulate(sim[0], sim[1]);
       if (type === 'stage') server.broadcast({ t: 'show', item: { kind: 'text', text: 'Ceci est un essai', file: '', seconds: 4 } }, 'stage');
       if (type === 'gamecard') engine.pushGame();

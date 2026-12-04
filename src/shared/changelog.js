@@ -1,6 +1,17 @@
 // Nouveautés montrées dans « Quoi de neuf » après une mise à jour. La plus récente en premier.
 const CHANGELOG = [
   {
+    version: '2.26.0',
+    title: 'Records du live : top gift, top combo et les autres',
+    items: [
+      'Nouvel overlay Records du live (Overlays › Cadeaux et classements) : top gift, top combo, top donateur et top likes, plus top partages et top chat si tu veux. Chaque record a sa carte, avec le cadeau ou la photo, le pseudo et le nombre de pièces en dessous.',
+      'Quatre styles soignés (vitrine en verre, trophée doré, néon, pop) et trois dispositions : cartes côte à côte, empilées, ou une seule carte qui tourne. Une couleur par record ou ta couleur partout.',
+      'Quand un record tombe, sa carte bondit, brille et affiche « Nouveau record ! », avec un son si tu veux.',
+      'Records de ce live ou de tous les temps : Régie garde maintenant le plus gros cadeau et la plus longue série depuis toujours.',
+      'Le top combo compte aussi sa valeur en pièces, y compris dans l\'overlay Meilleure série (« Rose · 188 pièces »).',
+    ],
+  },
+  {
     version: '2.25.0',
     title: 'Recherche dans le chat multi',
     items: [

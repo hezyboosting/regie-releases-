@@ -215,6 +215,25 @@ SCALE, CSS,
     name: 'Meilleure série', size: [640, 150], group: 'Cadeaux et classements', blurb: 'La meilleure série de cadeaux.',
     fields: [TX('title', 'Titre', 'Meilleure série'), C('accent', 'Accent', '#8FD3FF'), C('bg', 'Fond', '#10131A'), C('text', 'Texte', '#F2F5F9'), FONT, SCALE, CSS],
   },
+  records: {
+    name: 'Records du live', size: [1000, 380], group: 'Cadeaux et classements', blurb: 'Top gift, top combo, top donateur, top likes… chacun sur sa carte, avec le nombre de pièces en dessous. Un nouveau record fait exploser sa carte.',
+    fields: [
+      S('scope', 'Records', 'session', [{ value: 'session', label: 'De ce live' }, { value: 'all', label: 'De tous les temps' }]),
+      T('showGift', 'Top gift (le plus gros cadeau)', true), T('showCombo', 'Top combo (la plus longue série)', true), T('showGifter', 'Top donateur (le plus de pièces)', true),
+      T('showLiker', 'Top likes', true), T('showSharer', 'Top partages', false), T('showChatter', 'Top chat (le plus de messages)', false),
+      T('hideEmpty', 'Cacher les records pas encore établis', false), T('platform', 'Afficher la plateforme', true),
+      TX('lblGift', 'Titre du top gift', 'Top gift'), TX('lblCombo', 'Titre du top combo', 'Top combo'), TX('lblGifter', 'Titre du top donateur', 'Top donateur'),
+      TX('lblLiker', 'Titre du top likes', 'Top likes'), TX('lblSharer', 'Titre du top partages', 'Top partages'), TX('lblChatter', 'Titre du top chat', 'Top chat'),
+      TX('unit', 'Mot pour les pièces', 'pièces'),
+      S('layout', 'Disposition', 'ligne', [{ value: 'ligne', label: 'Cartes côte à côte' }, { value: 'colonne', label: 'Cartes empilées' }, { value: 'carrousel', label: 'Une carte à la fois' }], { tab: 'pos' }),
+      R('rotate', 'Changer de carte toutes les', 6, 3, 30, 1, ' s', { when: { layout: 'carrousel' }, tab: 'pos' }),
+      S('align', 'Alignement', 'center', [{ value: 'left', label: 'À gauche' }, { value: 'center', label: 'Au centre' }, { value: 'right', label: 'À droite' }], { tab: 'pos' }),
+      T('celebrate', 'Fête à chaque nouveau record', true, { tab: 'anim' }), T('sound', 'Son du nouveau record', false, { tab: 'anim' }), R('volume', 'Volume', 60, 0, 100, 5, ' %', { when: { sound: true }, tab: 'anim' }),
+      S('style', 'Style', 'vitrine', [{ value: 'vitrine', label: 'Vitrine' }, { value: 'or', label: 'Trophée doré' }, { value: 'neon', label: 'Néon' }, { value: 'pop', label: 'Pop' }]),
+      S('colors', 'Couleurs', 'record', [{ value: 'record', label: 'Une couleur par record' }, { value: 'accent', label: 'Ma couleur partout' }]),
+      C('accent', 'Ma couleur', '#FFC53D'), C('text', 'Texte', '#F7F3EA'), FONT, SCALE, CSS,
+    ],
+  },
   rankcard: {
     name: 'Suivi = Rang', size: [960, 340], group: 'Gaming', fxSkip: ['fxIntro', 'fxIdle', 'fxItems', 'fxItemsAnim', 'fxSpeed', 'fxConfetti'], blurb: 'Chaque personne qui suit la chaîne reçoit son rang à l\'écran, en carte directe ou en ouverture de caisse façon CS2.',
     fields: [
@@ -512,7 +531,7 @@ const OVERLAY_EVENTS = {
   likefountain: ['like', 'follow', 'gift'],
   emojify: ['chat', 'gift'],
   // Un seul type d'événement (ou des réglages à eux) : seulement le choix des plateformes.
-  giftfeed: null, giftcannon: null, avatars: null, welcome: null, coinmenu: null, highlight: null,
+  giftfeed: null, giftcannon: null, avatars: null, welcome: null, coinmenu: null, highlight: null, records: null,
 };
 // Un événement passe-t-il les filtres de cet overlay ? (les alertes d'automatisation passent toujours)
 function passesFilter(st = {}, platform, type) {
@@ -629,6 +648,7 @@ const PARTS = {
   ticker: P('.tk-item', [['icone', '.gx-ico', 'Icône', 'box'], ['plateforme', '.pf', 'Plateforme', 'box'], ['pseudo', 'b', 'Pseudo'], ['quoi', '.tk-what', 'Événement']]),
   tts: P('.tb', [['egaliseur', '.tb2-eq', 'Égaliseur', 'box'], ['pseudo', '.tb2-head b', 'Pseudo'], ['texte', '.tb2-txt', 'Message lu']], { grow: true }),
   welcome: P('.wc-banner', [['photo', '.wc-av', 'Photo', 'box'], ['ligne', '.wc-line', 'Bienvenue et pseudo'], ['badge', '.wc-sub', 'Badge et plateforme']]),
+  records: P('.rd-card', [['titre', '.rd-label', 'Titre'], ['visuel', '.rd-stage', 'Cadeau ou photo', 'box'], ['pseudo', '.rd-name', 'Pseudo'], ['detail', '.rd-detail', 'Détail'], ['valeur', '.rd-value', 'Nombre de pièces']]),
   highlight: P('.hl-card', [['photo', '.hl-av', 'Photo', 'box'], ['titre', '.hl-label', 'Titre'], ['pseudo', '.hl-name', 'Pseudo'], ['badge', '.hl-meta', 'Badge et plateforme'], ['texte', '.hl-text', 'Message']], { grow: true }),
   brb: P('.brb', [['icone', '.brb-icon', 'Icône'], ['titre', '.brb-title', 'Titre'], ['sous', '.brb-sub', 'Sous-titre'], ['minuteur', '.brb-timer', 'Minuteur']], { keepPos: true, noSize: true }),
   socials: P('.so-item', [['logo', '.so-logo', 'Logo', 'box'], ['texte', '.so-text', 'Texte']]),
@@ -699,7 +719,7 @@ const SKIN = {
   alerts: '.al', chat: '.msg', ticker: '.tick', giftfeed: '.gf-row', goal: '.goal', timer: '.tm', counter: '.ct', viewers: '.big',
   leaderboard: '.panel', gifttracker: '.panel', poll: '.panel', giveaway: '.panel', prediction: '.panel', chatplays: '.panel', plinko: '.panel',
   topgift: '.tg', topstreak: '.tg', tts: '.tb', battle: '.battle', arena: '.ar', boss: '.bs', gamecard: '.gc', gamelive: '.gl', minigame: '.mg', rankcard: '.rc',
-  lastx: '.lx-card', welcome: '.wc-banner', highlight: '.hl-card', queue: '.qu', pointshop: '.ps-item', socials: '.so-item', coinmenu: '.cm-row',
+  lastx: '.lx-card', welcome: '.wc-banner', highlight: '.hl-card', records: '.rd-card', queue: '.qu', pointshop: '.ps-item', socials: '.so-item', coinmenu: '.cm-row',
 };
 const sk = { tab: 'style' };
 const SKIN_FIELDS = [

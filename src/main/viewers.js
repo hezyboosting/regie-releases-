@@ -91,13 +91,40 @@ class Viewers {
     g.byGift[id] = e;
     g.log.unshift({ id: ev.id, user: ev.user.display, avatar: ev.user.avatar || '', platform: ev.platform, name, image: ev.gift?.image || '', count, value, ts: ev.ts });
     g.log = g.log.slice(0, 200);
-    if (!s.topGift || value > s.topGift.value) s.topGift = { user: ev.user.display, avatar: ev.user.avatar || '', platform: ev.platform, name, image: ev.gift?.image || '', count, value };
-    this.streak(ev.user.display, ev.user.avatar, ev.platform, name, ev.gift?.image || '', count);
+    const top = { user: ev.user.display, avatar: ev.user.avatar || '', platform: ev.platform, name, image: ev.gift?.image || '', count, value, at: Date.now() };
+    if (!s.topGift || value > s.topGift.value) s.topGift = top;
+    // Records de tous les temps (les essais ne comptent pas).
+    if (!ev.test) { const b = this.best(); if (!b.gift || value > b.gift.value) b.gift = top; }
+    this.streak(ev.user.display, ev.user.avatar, ev.platform, name, ev.gift?.image || '', count, value, ev.test);
   }
 
-  streak(user, avatar, platform, name, image, count) {
+  // Meilleure série (combo) : le plus grand nombre de cadeaux d'affilée, avec sa valeur en pièces.
+  streak(user, avatar, platform, name, image, count, value = 0, test = false) {
     const s = this.session;
-    if (!s.topStreak || count > s.topStreak.count) s.topStreak = { user, avatar: avatar || '', platform, name, image, count };
+    const rec = { user, avatar: avatar || '', platform, name, image, count, value: Math.floor(Number(value) || 0), at: Date.now() };
+    if (!s.topStreak || count > s.topStreak.count || (count === s.topStreak.count && rec.value > (s.topStreak.value || 0))) s.topStreak = rec;
+    if (!test) { const b = this.best(); if (!b.combo || count > b.combo.count) b.combo = rec; }
+  }
+
+  best() {
+    if (!this.file.data.best || typeof this.file.data.best !== 'object') this.file.data.best = {};
+    return this.file.data.best;
+  }
+
+  // Records pour l'overlay « Records du live » : de ce live (session) ou de tous les temps.
+  records(scope = 'session') {
+    const all = scope === 'all';
+    const rows = Object.values(all ? this.file.data.list : this.session.viewers);
+    const top = (m) => {
+      let best = null;
+      for (const r of rows) if ((r[m] || 0) > 0 && (!best || r[m] > best[m])) best = r;
+      return best ? { user: best.name, avatar: best.avatar || '', platform: best.platform, value: Math.floor(best[m]), gifts: Math.floor(best.gifts || 0) } : null;
+    };
+    const b = this.best();
+    return {
+      gift: (all ? b.gift : this.session.topGift) || null, combo: (all ? b.combo : this.session.topStreak) || null,
+      gifter: top('coins'), liker: top('likes'), sharer: top('shares'), chatter: top('messages'),
+    };
   }
 
   // Fiche spectateur : cumul, session, et jours où la personne est venue (62 derniers jours gardés).

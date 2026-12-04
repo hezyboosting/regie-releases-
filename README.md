@@ -84,6 +84,12 @@ Recherche : dans le dock seulement, sur les 600 messages qu'il garde (pseudo, te
 
 Routes du dock : `POST /dock/mod` (`{action: hide|delete|timeout|ban, id, seconds}`) et `POST /dock/unblock` (`{platform, id, name}`). Les overlays reçoivent `{t:'evdel', ids}` pour retirer les messages masqués.
 
+## Records du live
+
+Overlay `records` (`src/overlays/types/records.js`, styles `.rd-*` dans `shared.css`). Les données viennent de `viewers.records(scope)` : `gift` (plus gros cadeau), `combo` (plus longue série, avec sa valeur en pièces), `gifter`, `liker`, `sharer`, `chatter` (le premier de la session ou de la liste à vie pour les pièces, likes, partages, messages). Les records de tous les temps du cadeau et de la série sont gardés dans `viewers.best` (les essais n'y entrent pas). `pushLive()` envoie `{t:'records', live, all}` aux overlays `records`, et `overlayData` donne les deux jeux au chargement.
+
+Côté overlay : une carte par record (`.rd-card`, couleur `--c`), styles `vitrine`, `or`, `neon`, `pop`, dispositions `ligne`, `colonne`, `carrousel`. Les cartes et leurs visuels ne sont refaits que s'ils changent, pour ne pas relancer leurs animations à chaque mise à jour. Un nouveau record (venu du live, pas d'un réglage) joue `.rec` : bond, éclat, étincelles et ruban « Nouveau record ! ». Un nombre trop long rapetisse (`fit`) au lieu de déborder.
+
 ## Images de rang et manette
 
 Les blasons dessinés dans Régie sont des créations originales. Les manettes de l'overlay sont des rendus 3D faits à partir des modèles de 3D Controller Overlay (Larf, licence MIT, voir `src/overlays/pads/CREDITS.txt`). Aucun logo de marque n'y figure sur les manettes. Les souris (formes des modèles les plus connus) et les touches du clavier sont modélisées de zéro et rendues de la même façon (voir `src/overlays/devices/CREDITS.txt` et `tools/devices`). Les logos TikTok, Twitch, YouTube et Kick affichés à côté des pseudos viennent de Simple Icons (CC0, voir `src/overlays/BRANDS-CREDITS.txt`). Le streamer peut importer ses propres images : il lui revient de vérifier qu'il a le droit de les utiliser.

@@ -30,7 +30,7 @@ export function mount(root) {
   })();
   const render = () => {
     const demoGift = catalog[0];
-    const t = g?.topStreak || (isPreview ? { user: 'kenza.live', platform: 'tiktok', name: demoGift?.name || 'Rose', image: demoGift?.image || '', count: 188 } : null);
+    const t = g?.topStreak || (isPreview ? { user: 'kenza.live', platform: 'tiktok', name: demoGift?.name || 'Rose', image: demoGift?.image || '', count: 188, value: 188 * (demoGift?.cost || 1) } : null);
     box.hidden = !t;
     if (!t) return;
     parts.title.textContent = s.title || 'Meilleure série';
@@ -40,7 +40,8 @@ export function mount(root) {
     parts.name.textContent = t.user;
     parts.pf.textContent = '';
     if (t.platform) parts.pf.append(tag(t.platform));
-    parts.what.textContent = t.name;
+    // La valeur de la série en pièces, sous le pseudo (« Rose · 188 pièces »).
+    parts.what.textContent = t.value ? `${t.name} · ${fmt(t.value)} pièces` : t.name;
     countTo(parts.val, t.count);
     const key = `${t.user}:${t.count}`;
     if (lastKey && key !== lastKey) replay(box, 'record');

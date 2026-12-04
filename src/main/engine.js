@@ -308,7 +308,7 @@ class Engine {
     if (raw.type === 'giftstreak') {
       const ev = { ...raw, platform: account.platform, accountId: account.id };
       this.server.broadcast({ t: 'giftstreak', ev }, ['alerts', 'giftfeed']);
-      this.viewers.streak(raw.user?.display, raw.user?.avatar, account.platform, raw.gift?.name, raw.gift?.image, raw.amount || 1);
+      this.viewers.streak(raw.user?.display, raw.user?.avatar, account.platform, raw.gift?.name, raw.gift?.image, raw.amount || 1, (raw.gift?.cost || 0) * (raw.amount || 1));
       this.pushLive();
       return;
     }
@@ -795,7 +795,7 @@ class Engine {
       const g = { id: 'demo1', name: 'Rose', cost: 1, image: '' };
       const ev = { type, user, gift: g, amount: extra.amount || 5, platform, accountId: 'demo' };
       this.server.broadcast({ t: 'giftstreak', ev }, ['alerts', 'giftfeed']);
-      this.viewers.streak(user.display, '', platform, g.name, '', ev.amount);
+      this.viewers.streak(user.display, '', platform, g.name, '', ev.amount, g.cost * ev.amount, true);
       this.pushLive();
       return;
     }
@@ -1116,6 +1116,7 @@ class Engine {
       this.server.broadcast({ t: 'boards', boards: this.viewers.boards(10) }, 'leaderboard');
       const gifts = this.viewers.giftView();
       this.server.broadcast({ t: 'gifts', gifts }, ['gifttracker', 'topgift', 'topstreak']);
+      if (this.s.overlays.some((o) => o.type === 'records')) this.server.broadcast({ t: 'records', live: this.viewers.records('session'), all: this.viewers.records('all') }, 'records');
       this.push('session', gifts);
       this.push('activity', this.activityPoint());
     }, 330);
@@ -1868,6 +1869,7 @@ class Engine {
       case 'gamelive': return { live: this.gameLive, game: this.gameView() };
       case 'minigame': return { game: this.minigames.view() };
       case 'gifttracker': case 'topgift': case 'topstreak': return { gifts: this.viewers.giftView(), catalog: this.giftSample(12) };
+      case 'records': return { records: { live: this.viewers.records('session'), all: this.viewers.records('all') }, catalog: this.giftSample(12) };
       case 'giftfeed': return { backlog: this.viewers.session.gifts.log.slice(0, 10).reverse(), catalog: this.giftSample(12) };
       case 'arena': return { arena: s.arena };
       case 'boss': return { boss: s.boss };
